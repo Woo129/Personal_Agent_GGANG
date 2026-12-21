@@ -27,7 +27,7 @@ TV Agent는 사용자의 컴퓨터에서 지정된 폴더를 감시하다가 새
 ## 제출 자료
 
 - 설명서(10쪽): [description.pdf](description.pdf)
-- 시연 영상: [demo.mp4](demo.mp4)
+- 시연 영상: [TV Agent.mp4](TV Agent.mp4)
 - 실행 기록 6장면: [logs/](logs) (한 session 전체 원문은 [logs/full_session.txt](logs/full_session.txt))
 - 코드: [main.py](main.py), [sta.tcl](sta.tcl), [goals.json](goals.json)
 - 설계와 제약: [rtl/circular_queue.v](rtl/circular_queue.v), [cq.sdc](cq.sdc), [out/cq_netlist.v](out/cq_netlist.v)
