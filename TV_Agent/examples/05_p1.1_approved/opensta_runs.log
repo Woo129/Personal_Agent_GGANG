@@ -1,0 +1,186 @@
+
+######################################################################
+# 2026-12-22T00:51:37  OpenSTA 실행
+# ---- 입력 (agent_run.tcl) ----
+read_liberty /data/lib/nangate45_typ.lib
+read_verilog /data/out/cq_netlist.v
+link_design Circular_Queue2
+read_sdc /data/out/agent_sdc.sdc
+puts "=== BEFORE ==="
+report_worst_slack -max -digits 3
+report_tns -digits 3
+replace_cell _0704_ AOI22_X2
+puts "=== AFTER ==="
+report_worst_slack -max -digits 3
+report_tns -digits 3
+report_checks -path_delay max -group_path_count 1000 -endpoint_path_count 1 -slack_max 0.005 -fields {slew cap fanout} -digits 3 > /data/out/plan_viol.rpt
+# ---- 출력 ----
+OpenSTA 3.2.0 e6bdf92706 Copyright (c) 2026, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+=== BEFORE ===
+worst slack max -0.225
+tns max -3.484
+=== AFTER ===
+worst slack max -0.062
+tns max -0.721
+
+
+######################################################################
+# 2026-12-22T00:51:37  OpenSTA 실행
+# ---- 입력 (agent_run.tcl) ----
+read_liberty /data/lib/nangate45_typ.lib
+read_verilog /data/out/eco_work.v
+link_design Circular_Queue2
+read_sdc /data/out/agent_sdc.sdc
+puts "=== BEFORE ==="
+puts "worst slack -0.225 (원래 리포트 기준)"
+puts "tns -3.484 (위반 경로 합)"
+puts "=== AFTER ==="
+report_worst_slack -max -digits 3
+report_tns -digits 3
+report_checks -path_delay max -group_path_count 1000 -endpoint_path_count 1 -slack_max 0.005 -fields {slew cap fanout} -digits 3 > /data/out/plan_viol.rpt
+# ---- 출력 ----
+OpenSTA 3.2.0 e6bdf92706 Copyright (c) 2026, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+=== BEFORE ===
+worst slack -0.225 (원래 리포트 기준)
+tns -3.484 (위반 경로 합)
+=== AFTER ===
+worst slack max -0.018
+tns max -0.054
+
+
+######################################################################
+# 2026-12-22T00:51:38  OpenSTA 실행
+# ---- 입력 (agent_run.tcl) ----
+read_liberty /data/lib/nangate45_typ.lib
+read_verilog /data/out/eco_work.v
+link_design Circular_Queue2
+read_sdc /data/out/agent_sdc.sdc
+puts "=== BEFORE ==="
+puts "worst slack -0.225 (원래 리포트 기준)"
+puts "tns -3.484 (위반 경로 합)"
+replace_cell _0720_ OAI21_X2
+puts "=== AFTER ==="
+report_worst_slack -max -digits 3
+report_tns -digits 3
+report_checks -path_delay max -group_path_count 1000 -endpoint_path_count 1 -slack_max 0.005 -fields {slew cap fanout} -digits 3 > /data/out/plan_viol.rpt
+# ---- 출력 ----
+OpenSTA 3.2.0 e6bdf92706 Copyright (c) 2026, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+=== BEFORE ===
+worst slack -0.225 (원래 리포트 기준)
+tns -3.484 (위반 경로 합)
+=== AFTER ===
+worst slack max 0.006
+tns max 0.000
+
+
+######################################################################
+# 2026-12-22T00:51:39  OpenSTA 실행
+# ---- 입력 (agent_run.tcl) ----
+read_liberty /data/lib/nangate45_typ.lib
+read_verilog /data/out/eco_work.v
+link_design Circular_Queue2
+read_sdc /data/out/agent_sdc.sdc
+puts "=== BEFORE ==="
+puts "worst slack -0.225 (원래 리포트 기준)"
+puts "tns -3.484 (위반 경로 합)"
+puts "=== AFTER ==="
+report_worst_slack -max -digits 3
+report_tns -digits 3
+report_checks -path_delay max -group_path_count 1000 -endpoint_path_count 1 -slack_max 0.005 -fields {slew cap fanout} -digits 3 > /data/out/plan_viol.rpt
+# ---- 출력 ----
+OpenSTA 3.2.0 e6bdf92706 Copyright (c) 2026, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+=== BEFORE ===
+worst slack -0.225 (원래 리포트 기준)
+tns -3.484 (위반 경로 합)
+=== AFTER ===
+worst slack max 0.011
+tns max 0.000
+
+
+######################################################################
+# 2026-12-22T00:51:44  OpenSTA 실행
+# ---- 입력 (agent_run.tcl) ----
+read_liberty /data/lib/nangate45_typ.lib
+read_verilog /data/out/cq_netlist.v
+link_design Circular_Queue2
+read_sdc /data/out/agent_sdc.sdc
+puts "=== BEFORE ==="
+report_worst_slack -max -digits 3
+report_tns -digits 3
+report_checks -path_delay max -group_path_count 1000 -endpoint_path_count 1 -fields {slew cap fanout} -digits 3 -slack_max 0 > /data/out/cq_timing_before.rpt
+report_checks -path_delay max -fields {slew cap fanout} -digits 3 > /data/out/cq_worst_before.rpt
+report_checks -path_delay max -group_path_count 1000 -endpoint_path_count 1 -format end > /data/out/cq_endpoints_before.rpt
+report_wns > /data/out/cq_summary_before.rpt
+report_tns >> /data/out/cq_summary_before.rpt
+report_checks -path_delay max -group_path_count 1000 -endpoint_path_count 1 -fields {slew cap fanout} -digits 3 -slack_max 1000 > /data/out/cq_allpaths_before.rpt
+catch {report_checks -path_delay max -group_path_count 1000 -endpoint_path_count 1 -fields {slew cap fanout} -digits 3 -through [get_pins {_0720_/ZN}] >> /data/out/cq_thru_before.rpt}
+catch {report_checks -path_delay max -group_path_count 1000 -endpoint_path_count 1 -fields {slew cap fanout} -digits 3 -through [get_pins {_0704_/ZN}] >> /data/out/cq_thru_before.rpt}
+# ---- 출력 ----
+OpenSTA 3.2.0 e6bdf92706 Copyright (c) 2026, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+=== BEFORE ===
+worst slack max -0.225
+tns max -3.484
+
+
+######################################################################
+# 2026-12-22T00:51:45  OpenSTA 실행
+# ---- 입력 (agent_run.tcl) ----
+read_liberty /data/lib/nangate45_typ.lib
+read_verilog /data/out/eco_work.v
+link_design Circular_Queue2
+read_sdc /data/out/agent_sdc.sdc
+puts "=== BEFORE ==="
+puts "worst slack -0.225 (원래 리포트 기준)"
+puts "tns -3.484 (위반 경로 합)"
+replace_cell _0720_ OAI21_X2
+puts "=== AFTER ==="
+report_worst_slack -max -digits 3
+report_tns -digits 3
+write_verilog /data/out/cq_netlist_eco.v
+report_checks -path_delay max -group_path_count 1000 -endpoint_path_count 1 -fields {slew cap fanout} -digits 3 -slack_max 0 > /data/out/cq_timing_eco.rpt
+report_checks -path_delay max -fields {slew cap fanout} -digits 3 > /data/out/cq_worst_eco.rpt
+report_checks -path_delay max -group_path_count 1000 -endpoint_path_count 1 -format end > /data/out/cq_endpoints_eco.rpt
+report_wns > /data/out/cq_summary_eco.rpt
+report_tns >> /data/out/cq_summary_eco.rpt
+report_checks -path_delay max -group_path_count 1000 -endpoint_path_count 1 -fields {slew cap fanout} -digits 3 -slack_max 1000 > /data/out/cq_allpaths_eco.rpt
+catch {report_checks -path_delay max -group_path_count 1000 -endpoint_path_count 1 -fields {slew cap fanout} -digits 3 -through [get_pins {_0720_/ZN}] >> /data/out/cq_thru_eco.rpt}
+catch {report_checks -path_delay max -group_path_count 1000 -endpoint_path_count 1 -fields {slew cap fanout} -digits 3 -through [get_pins {_0704_/ZN}] >> /data/out/cq_thru_eco.rpt}
+# ---- 출력 ----
+OpenSTA 3.2.0 e6bdf92706 Copyright (c) 2026, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+=== BEFORE ===
+worst slack -0.225 (원래 리포트 기준)
+tns -3.484 (위반 경로 합)
+=== AFTER ===
+worst slack max 0.006
+tns max 0.000
+
