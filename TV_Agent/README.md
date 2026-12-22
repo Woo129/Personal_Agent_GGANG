@@ -246,20 +246,20 @@ report의 clock이 cq.sdc와 다르면 python 코드가 주기만 맞춘 SDC 사
 
 | 구분 | 내용 |
 |---|---|
-| 설계·라이브러리 | Circular_Queue RTL (DEPTH 10), Nangate45 open cell library (typical) |
+| 설계·라이브러리 | Circular_Queue RTL, Nangate45 open cell library (typical) |
 | Open source | OpenSTA 3.2.0 (docker `openroad/opensta`), Yosys |
 | Open package | deepagents, langchain, langgraph, langchain-google-genai, langsmith |
 | 대회 기간 구현 | `main.py` 전체 (감시, 도구 9종, ECO 계획, insert_buffer, 승인 화면, 기록), `sta.tcl`, 예제 report |
-| 도움 받은 것 | Gemini 3.5 Flash-Lite, Claude |
+| 도움 | Gemini 3.5 Flash-Lite, Claude(Opus 5.5) |
 
 ## 한계
 
 - Circular_Queue 설계 1개와 corner 1개(typical)에서만 확인했습니다. Nangate45에는 VT 종류가 없어 VT 교체는 하지 않습니다.
 - P&R 전 분석입니다. clock은 ideal로 두고 net delay는 반영하지 않았습니다.
 - setup(max) 검사만 다룹니다. hold violation은 검사하지 않습니다.
-- insert_buffer는 violation path에 없는 부하를 non-critical(급하지 않은 연결)로 보고, 이 부하들을 버퍼 뒤로 옮깁니다. 옮긴 뒤의 새 path는 OpenSTA로 다시 확인합니다.
-- 재합성(03, 목표 400ps)으로 나온 netlist가 원래 netlist와 파일 내용까지 같았습니다. 그래서 area(1536.9)와 violation 수(17개)도 그대로였습니다. abc에 목표 delay를 줘도 같은 회로가 나온 이유는 더 확인하지 못했습니다.
-- 판단 정확도는 직접 만든 6장면으로만 확인했고, 별도의 검증 세트는 없습니다.
+- insert_buffer는 violation path에 없는 부하를 non-critical로 보고, 이 부하들을 버퍼 뒤로 옮깁니다. 옮긴 뒤의 새 path는 OpenSTA로 다시 확인합니다.
+- 재합성(03, 목표 400ps)으로 나온 netlist가 원래 netlist와 파일 내용까지 같았습니다. 그래서 area(1536.9)와 violation 수(17개)도 그대로였습니다.
+- 판단 정확도는 직접 만든 6장면으로만 확인했습니다.
 - 모델(Gemini 3.5 Flash-Lite)의 설명 문장은 가끔 부정확합니다. 예: 버퍼를 "신호를 중간에 끊어주는 소자"로 설명. 그래서 숫자와 승인 여부는 python 코드가 직접 출력합니다.
 - 화면은 터미널만 지원합니다.
 
