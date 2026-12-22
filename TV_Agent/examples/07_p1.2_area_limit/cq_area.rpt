@@ -1,0 +1,42 @@
+
+6. Printing statistics.
+
+=== Circular_Queue2 ===
+
+   Number of wires:                628
+   Number of wire bits:            829
+   Number of public wires:          30
+   Number of public wire bits:     231
+   Number of ports:                  7
+   Number of port bits:             40
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                615
+     AND2_X1                         9
+     AND3_X1                         2
+     AOI211_X1                       9
+     AOI21_X1                        6
+     AOI221_X1                      13
+     AOI222_X1                       9
+     AOI22_X1                       22
+     DFFR_X1                       174
+     INV_X1                         71
+     MUX2_X1                       160
+     NAND2_X1                       15
+     NAND3_X1                       23
+     NAND4_X1                        2
+     NOR2_X1                        17
+     NOR3_X1                         8
+     NOR4_X1                         7
+     OAI21_X1                       10
+     OAI221_X1                       1
+     OAI33_X1                       29
+     OR2_X1                          9
+     OR3_X1                          3
+     XNOR2_X1                       11
+     XOR2_X1                         5
+
+   Chip area for module '\Circular_Queue2': 1536.948000
+     of which used for sequential elements: 925.680000 (60.23%)
+
