@@ -1,0 +1,6 @@
+read_verilog rtl/circular_queue.v
+synth -top Circular_Queue2
+dfflibmap -liberty lib/nangate45_typ.lib
+abc -D 400 -liberty lib/nangate45_typ.lib
+opt_clean
+write_verilog -noattr out/cq_netlist_resynth.v

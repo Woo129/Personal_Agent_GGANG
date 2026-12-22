@@ -1,0 +1,27 @@
+{
+  "runs": [
+    {
+      "time": "2026-12-22T15:17:22",
+      "report": "cq_timing.rpt",
+      "hash": "458a013a0f6c",
+      "decision": "notify",
+      "result": "none",
+      "eco": null,
+      "why": "",
+      "why_code": null,
+      "violations": 17,
+      "clock": 1.2
+    }
+  ],
+  "handled_hashes": {
+    "458a013a0f6c": {
+      "report": "cq_timing.rpt",
+      "time": "2026-12-22T15:17:22",
+      "decision": "notify",
+      "result": "none",
+      "violations": 17
+    }
+  },
+  "rejected_ecos": [],
+  "reject_reasons": []
+}

@@ -1,0 +1,9 @@
+# Circular_Queue2 합성 (Yosys 0.52) -> out/cq_netlist.v
+# 실행: yosys -s synth.ys
+read_verilog rtl/circular_queue.v
+synth -top Circular_Queue2
+dfflibmap -liberty lib/nangate45_typ.lib
+abc -liberty lib/nangate45_typ.lib
+opt_clean
+tee -o out/cq_area.rpt stat -liberty lib/nangate45_typ.lib
+write_verilog -noattr out/cq_netlist.v

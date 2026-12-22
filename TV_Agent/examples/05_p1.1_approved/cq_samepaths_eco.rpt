@@ -1,0 +1,602 @@
+# ECO 적용 후 리포트: 적용 전 위반이던 경로 전부 (적용 전은 cq_samepaths_before.rpt, 같은 순서)
+# 2026-12-22T00:51:45  리포트 cq_timing.rpt, 넷리스트 cq_netlist.v, SDC agent_sdc.sdc
+# WNS -0.225 -> 0.006 ns, TNS -3.484 -> 0.000 ns, 위반 경로 17 -> 0
+# 에이전트가 본 문제: 입출력 경로 17개에서 타이밍 위반이 발생했으며, 공통 병목 셀 _0704_ (AOI22_X1)의 신호 용량이 커서 지연이 컸습니다.
+# 고른 이유: 공통 병목 셀인 _0704_에 버퍼(지연을 줄이기 위해 중간에 넣는 소자)를 넣어 부하(연결된 신호 용량)를 나누고, _0720_ 셀의 크기를 키워 속도를 개선했습니다.
+# 수정 내역:
+#   1) _0720_: OAI21_X1 → OAI21_X2  (같은 기능의 더 센 셀로 바꿔 부하를 빨리 끌어 줌)
+#      어디: 2라운드에서, 버퍼를 넣은 뒤 남은 위반(목표 여유 미달 포함) 6개 중 6개가 지나던 셀 (처음 리포트의 위반 경로에는 없던 셀)
+#      왜: 계획 2라운드 기준 fanout 24, 부하 37.124fF, 출력 slew 0.182ns, 지연 0.217ns
+#      효과: 이 셀 지연 0.217ns → 0.124ns (이 셀을 지나는 최악 경로 기준)
+#   2) _0704_: BUF_X4 버퍼를 넣어 위반 경로에 없는 부하를 옮김 (부하 33개 중 비핵심 32개를 BUF_X4 뒤로 옮김, 핵심 1개는 그대로)
+#      어디: 위반 경로 17개 중 17개가 지나는 셀 (끝점: oData[0], oDataEn, oData[14], oData[11], oData[12] 외 12개)
+#      왜: fanout 33, 부하 52.348fF, 출력 slew 0.261ns, 지연 0.302ns (그 경로 셀 지연의 33%)
+#      효과: 이 셀 지연 0.302ns → 0.061ns (이 셀을 지나는 최악 경로 기준)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[0] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.022    0.018    0.054    0.254 v _0676_/Z (XOR2_X1)
+     2    3.341    0.029    0.052    0.306 ^ _0677_/ZN (AOI21_X1)
+     2    4.736    0.014    0.018    0.323 v _0686_/ZN (NOR2_X1)
+     3    4.586    0.017    0.047    0.371 v _0694_/ZN (XNOR2_X1)
+     2    3.311    0.038    0.065    0.436 ^ _0696_/ZN (NOR3_X1)
+     2    2.454    0.016    0.029    0.465 v _0707_/ZN (AOI22_X1)
+    21   34.404    0.170    0.201    0.666 ^ _0709_/ZN (OAI21_X1)
+    17   24.464    0.060    0.076    0.742 v _0734_/ZN (NOR2_X1)
+     1    1.621    0.046    0.101    0.844 ^ _0741_/ZN (AOI222_X1)
+     1    0.000    0.011    0.020    0.864 v _0745_/ZN (NAND3_X1)
+                   0.011    0.000    0.864 v oData[0] (out)
+                                     0.864   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.864   data arrival time
+---------------------------------------------------------------------------------
+                                     0.036   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oDataEn (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.071    0.018    0.037    0.237 v _0675_/ZN (XNOR2_X1)
+     2    3.223    0.037    0.065    0.302 ^ _0684_/ZN (NOR3_X1)
+     2    3.573    0.017    0.029    0.331 v _0688_/ZN (OAI21_X1)
+     3    4.487    0.020    0.048    0.378 v _0700_/ZN (XNOR2_X1)
+     4    5.935    0.072    0.109    0.487 ^ _0705_/ZN (AOI221_X1)
+     4    7.975    0.025    0.033    0.520 v _0716_/ZN (NOR3_X1)
+    14   21.023    0.226    0.291    0.811 ^ _0732_/ZN (NOR4_X1)
+     1    1.636    0.013    0.052    0.863 ^ _0733_/ZN (AND2_X1)
+     1    1.562    0.018    0.013    0.876 v _0736_/ZN (NOR4_X1)
+     1    0.000    0.013    0.015    0.891 ^ _0739_/ZN (NAND3_X1)
+                   0.013    0.000    0.891 ^ oDataEn (out)
+                                     0.891   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.891   data arrival time
+---------------------------------------------------------------------------------
+                                     0.009   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[14] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.071    0.018    0.037    0.237 v _0675_/ZN (XNOR2_X1)
+     2    3.223    0.037    0.065    0.302 ^ _0684_/ZN (NOR3_X1)
+     2    3.573    0.017    0.029    0.331 v _0688_/ZN (OAI21_X1)
+     3    4.487    0.020    0.048    0.378 v _0700_/ZN (XNOR2_X1)
+     4    5.935    0.072    0.109    0.487 ^ _0705_/ZN (AOI221_X1)
+     4    7.975    0.025    0.033    0.520 v _0716_/ZN (NOR3_X1)
+    14   21.023    0.226    0.291    0.811 ^ _0732_/ZN (NOR4_X1)
+     1    1.737    0.014    0.052    0.864 ^ _0830_/ZN (AND2_X1)
+     1    1.562    0.018    0.011    0.874 v _0834_/ZN (NOR4_X1)
+     1    0.000    0.013    0.015    0.889 ^ _0837_/ZN (NAND3_X1)
+                   0.013    0.000    0.889 ^ oData[14] (out)
+                                     0.889   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.889   data arrival time
+---------------------------------------------------------------------------------
+                                     0.011   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[11] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.071    0.018    0.037    0.237 v _0675_/ZN (XNOR2_X1)
+     2    3.223    0.037    0.065    0.302 ^ _0684_/ZN (NOR3_X1)
+     2    3.573    0.017    0.029    0.331 v _0688_/ZN (OAI21_X1)
+     3    4.487    0.020    0.048    0.378 v _0700_/ZN (XNOR2_X1)
+     4    5.935    0.072    0.109    0.487 ^ _0705_/ZN (AOI221_X1)
+     4    7.975    0.025    0.033    0.520 v _0716_/ZN (NOR3_X1)
+    14   21.023    0.226    0.291    0.811 ^ _0732_/ZN (NOR4_X1)
+     1    1.562    0.051    0.036    0.847 v _0812_/ZN (AOI22_X1)
+     1    0.000    0.015    0.022    0.869 ^ _0817_/ZN (NAND3_X1)
+                   0.015    0.000    0.869 ^ oData[11] (out)
+                                     0.869   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.869   data arrival time
+---------------------------------------------------------------------------------
+                                     0.031   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[12] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.022    0.018    0.054    0.254 v _0676_/Z (XOR2_X1)
+     2    3.341    0.029    0.052    0.306 ^ _0677_/ZN (AOI21_X1)
+     2    4.736    0.014    0.018    0.323 v _0686_/ZN (NOR2_X1)
+     3    4.586    0.017    0.047    0.371 v _0694_/ZN (XNOR2_X1)
+     2    3.311    0.038    0.065    0.436 ^ _0696_/ZN (NOR3_X1)
+     2    2.454    0.016    0.029    0.465 v _0707_/ZN (AOI22_X1)
+    21   34.404    0.170    0.201    0.666 ^ _0709_/ZN (OAI21_X1)
+    17   24.464    0.060    0.076    0.742 v _0734_/ZN (NOR2_X1)
+     1    1.621    0.047    0.093    0.835 ^ _0819_/ZN (AOI222_X1)
+     1    0.000    0.011    0.020    0.856 v _0823_/ZN (NAND3_X1)
+                   0.011    0.000    0.856 v oData[12] (out)
+                                     0.856   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.856   data arrival time
+---------------------------------------------------------------------------------
+                                     0.044   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[3] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.071    0.018    0.037    0.237 v _0675_/ZN (XNOR2_X1)
+     2    3.223    0.037    0.065    0.302 ^ _0684_/ZN (NOR3_X1)
+     2    3.573    0.017    0.029    0.331 v _0688_/ZN (OAI21_X1)
+     3    4.487    0.020    0.048    0.378 v _0700_/ZN (XNOR2_X1)
+     4    5.935    0.072    0.109    0.487 ^ _0705_/ZN (AOI221_X1)
+     4    7.975    0.025    0.033    0.520 v _0716_/ZN (NOR3_X1)
+    14   21.023    0.226    0.291    0.811 ^ _0732_/ZN (NOR4_X1)
+     1    1.737    0.014    0.052    0.864 ^ _0758_/ZN (AND2_X1)
+     1    1.486    0.017    0.011    0.874 v _0764_/ZN (NOR4_X1)
+     1    0.000    0.014    0.020    0.894 ^ _0765_/ZN (NAND3_X1)
+                   0.014    0.000    0.894 ^ oData[3] (out)
+                                     0.894   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.894   data arrival time
+---------------------------------------------------------------------------------
+                                     0.006   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[5] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.022    0.018    0.054    0.254 v _0676_/Z (XOR2_X1)
+     2    3.341    0.029    0.052    0.306 ^ _0677_/ZN (AOI21_X1)
+     2    4.736    0.014    0.018    0.323 v _0686_/ZN (NOR2_X1)
+     3    4.586    0.017    0.047    0.371 v _0694_/ZN (XNOR2_X1)
+     2    3.311    0.038    0.065    0.436 ^ _0696_/ZN (NOR3_X1)
+     2    2.454    0.016    0.029    0.465 v _0707_/ZN (AOI22_X1)
+    21   34.404    0.170    0.201    0.666 ^ _0709_/ZN (OAI21_X1)
+    17   24.464    0.060    0.076    0.742 v _0734_/ZN (NOR2_X1)
+     1    1.621    0.047    0.093    0.835 ^ _0775_/ZN (AOI222_X1)
+     1    0.000    0.011    0.020    0.856 v _0779_/ZN (NAND3_X1)
+                   0.011    0.000    0.856 v oData[5] (out)
+                                     0.856   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.856   data arrival time
+---------------------------------------------------------------------------------
+                                     0.044   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[8] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.022    0.018    0.054    0.254 v _0676_/Z (XOR2_X1)
+     2    3.341    0.029    0.052    0.306 ^ _0677_/ZN (AOI21_X1)
+     2    4.736    0.014    0.018    0.323 v _0686_/ZN (NOR2_X1)
+     3    4.586    0.017    0.047    0.371 v _0694_/ZN (XNOR2_X1)
+     2    3.311    0.038    0.065    0.436 ^ _0696_/ZN (NOR3_X1)
+     2    2.454    0.016    0.029    0.465 v _0707_/ZN (AOI22_X1)
+    21   34.404    0.170    0.201    0.666 ^ _0709_/ZN (OAI21_X1)
+    17   24.464    0.060    0.076    0.742 v _0734_/ZN (NOR2_X1)
+     1    1.621    0.047    0.093    0.835 ^ _0793_/ZN (AOI222_X1)
+     1    0.000    0.011    0.020    0.856 v _0797_/ZN (NAND3_X1)
+                   0.011    0.000    0.856 v oData[8] (out)
+                                     0.856   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.856   data arrival time
+---------------------------------------------------------------------------------
+                                     0.044   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[15] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.071    0.018    0.037    0.237 v _0675_/ZN (XNOR2_X1)
+     2    3.223    0.037    0.065    0.302 ^ _0684_/ZN (NOR3_X1)
+     2    3.573    0.017    0.029    0.331 v _0688_/ZN (OAI21_X1)
+     3    4.487    0.020    0.048    0.378 v _0700_/ZN (XNOR2_X1)
+     4    5.935    0.072    0.109    0.487 ^ _0705_/ZN (AOI221_X1)
+     4    7.975    0.025    0.033    0.520 v _0716_/ZN (NOR3_X1)
+    14   21.023    0.226    0.291    0.811 ^ _0732_/ZN (NOR4_X1)
+     1    1.522    0.031    0.017    0.828 v _0838_/ZN (NAND2_X1)
+     1    0.000    0.013    0.021    0.849 ^ _0844_/ZN (NAND4_X1)
+                   0.013    0.000    0.849 ^ oData[15] (out)
+                                     0.849   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.849   data arrival time
+---------------------------------------------------------------------------------
+                                     0.051   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[13] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.071    0.018    0.037    0.237 v _0675_/ZN (XNOR2_X1)
+     2    3.223    0.037    0.065    0.302 ^ _0684_/ZN (NOR3_X1)
+     2    3.573    0.017    0.029    0.331 v _0688_/ZN (OAI21_X1)
+     3    4.487    0.020    0.048    0.378 v _0700_/ZN (XNOR2_X1)
+     4    5.935    0.072    0.109    0.487 ^ _0705_/ZN (AOI221_X1)
+     4    7.975    0.025    0.033    0.520 v _0716_/ZN (NOR3_X1)
+    14   21.023    0.226    0.291    0.811 ^ _0732_/ZN (NOR4_X1)
+     1    1.562    0.051    0.036    0.847 v _0824_/ZN (AOI22_X1)
+     1    0.000    0.015    0.022    0.869 ^ _0829_/ZN (NAND3_X1)
+                   0.015    0.000    0.869 ^ oData[13] (out)
+                                     0.869   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.869   data arrival time
+---------------------------------------------------------------------------------
+                                     0.031   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[6] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.071    0.018    0.037    0.237 v _0675_/ZN (XNOR2_X1)
+     2    3.223    0.037    0.065    0.302 ^ _0684_/ZN (NOR3_X1)
+     2    3.573    0.017    0.029    0.331 v _0688_/ZN (OAI21_X1)
+     3    4.487    0.020    0.048    0.378 v _0700_/ZN (XNOR2_X1)
+     4    5.935    0.072    0.109    0.487 ^ _0705_/ZN (AOI221_X1)
+     4    7.975    0.025    0.033    0.520 v _0716_/ZN (NOR3_X1)
+    14   21.023    0.226    0.291    0.811 ^ _0732_/ZN (NOR4_X1)
+     1    1.486    0.039    0.016    0.827 v _0784_/ZN (AOI221_X1)
+     1    0.000    0.014    0.027    0.855 ^ _0785_/ZN (NAND3_X1)
+                   0.014    0.000    0.855 ^ oData[6] (out)
+                                     0.855   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.855   data arrival time
+---------------------------------------------------------------------------------
+                                     0.045   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[7] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.071    0.018    0.037    0.237 v _0675_/ZN (XNOR2_X1)
+     2    3.223    0.037    0.065    0.302 ^ _0684_/ZN (NOR3_X1)
+     2    3.573    0.017    0.029    0.331 v _0688_/ZN (OAI21_X1)
+     3    4.487    0.020    0.048    0.378 v _0700_/ZN (XNOR2_X1)
+     4    5.935    0.072    0.109    0.487 ^ _0705_/ZN (AOI221_X1)
+     4    7.975    0.025    0.033    0.520 v _0716_/ZN (NOR3_X1)
+    14   21.023    0.226    0.291    0.811 ^ _0732_/ZN (NOR4_X1)
+     1    1.486    0.039    0.016    0.827 v _0790_/ZN (AOI221_X1)
+     1    0.000    0.014    0.027    0.855 ^ _0791_/ZN (NAND3_X1)
+                   0.014    0.000    0.855 ^ oData[7] (out)
+                                     0.855   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.855   data arrival time
+---------------------------------------------------------------------------------
+                                     0.045   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[1] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.071    0.018    0.037    0.237 v _0675_/ZN (XNOR2_X1)
+     2    3.223    0.037    0.065    0.302 ^ _0684_/ZN (NOR3_X1)
+     2    3.573    0.017    0.029    0.331 v _0688_/ZN (OAI21_X1)
+     3    4.487    0.020    0.048    0.378 v _0700_/ZN (XNOR2_X1)
+     4    5.935    0.072    0.109    0.487 ^ _0705_/ZN (AOI221_X1)
+     4    7.975    0.025    0.033    0.520 v _0716_/ZN (NOR3_X1)
+    12   18.313    0.200    0.262    0.782 ^ _0726_/ZN (NOR4_X1)
+     1    1.486    0.050    0.041    0.823 v _0750_/ZN (AOI221_X1)
+     1    0.000    0.015    0.031    0.854 ^ _0751_/ZN (NAND3_X1)
+                   0.015    0.000    0.854 ^ oData[1] (out)
+                                     0.854   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.854   data arrival time
+---------------------------------------------------------------------------------
+                                     0.046   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[4] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.071    0.018    0.037    0.237 v _0675_/ZN (XNOR2_X1)
+     2    3.223    0.037    0.065    0.302 ^ _0684_/ZN (NOR3_X1)
+     2    3.573    0.017    0.029    0.331 v _0688_/ZN (OAI21_X1)
+     3    4.487    0.020    0.048    0.378 v _0700_/ZN (XNOR2_X1)
+     4    5.935    0.072    0.109    0.487 ^ _0705_/ZN (AOI221_X1)
+     4    7.975    0.025    0.033    0.520 v _0716_/ZN (NOR3_X1)
+    14   21.023    0.226    0.291    0.811 ^ _0732_/ZN (NOR4_X1)
+     1    0.881    0.029    0.012    0.823 v _0770_/ZN (NAND2_X1)
+     1    1.486    0.007    0.043    0.866 v _0772_/ZN (AND3_X1)
+     1    0.000    0.012    0.014    0.880 ^ _0773_/ZN (NAND3_X1)
+                   0.012    0.000    0.880 ^ oData[4] (out)
+                                     0.880   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.880   data arrival time
+---------------------------------------------------------------------------------
+                                     0.020   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[9] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.071    0.018    0.037    0.237 v _0675_/ZN (XNOR2_X1)
+     2    3.223    0.037    0.065    0.302 ^ _0684_/ZN (NOR3_X1)
+     2    3.573    0.017    0.029    0.331 v _0688_/ZN (OAI21_X1)
+     3    4.487    0.020    0.048    0.378 v _0700_/ZN (XNOR2_X1)
+     4    5.935    0.072    0.109    0.487 ^ _0705_/ZN (AOI221_X1)
+     4    7.975    0.025    0.033    0.520 v _0716_/ZN (NOR3_X1)
+    14   21.023    0.226    0.291    0.811 ^ _0732_/ZN (NOR4_X1)
+     1    0.881    0.029    0.012    0.823 v _0802_/ZN (NAND2_X1)
+     1    1.486    0.007    0.043    0.866 v _0804_/ZN (AND3_X1)
+     1    0.000    0.012    0.014    0.880 ^ _0805_/ZN (NAND3_X1)
+                   0.012    0.000    0.880 ^ oData[9] (out)
+                                     0.880   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.880   data arrival time
+---------------------------------------------------------------------------------
+                                     0.020   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[10] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.071    0.018    0.037    0.237 v _0675_/ZN (XNOR2_X1)
+     2    3.223    0.037    0.065    0.302 ^ _0684_/ZN (NOR3_X1)
+     2    3.573    0.017    0.029    0.331 v _0688_/ZN (OAI21_X1)
+     3    4.487    0.020    0.048    0.378 v _0700_/ZN (XNOR2_X1)
+     4    5.935    0.072    0.109    0.487 ^ _0705_/ZN (AOI221_X1)
+     4    7.975    0.025    0.033    0.520 v _0716_/ZN (NOR3_X1)
+    14   21.023    0.226    0.291    0.811 ^ _0732_/ZN (NOR4_X1)
+     1    1.529    0.050    0.036    0.847 v _0808_/ZN (AOI22_X1)
+     1    0.000    0.015    0.027    0.874 ^ _0811_/ZN (NAND3_X1)
+                   0.015    0.000    0.874 ^ oData[10] (out)
+                                     0.874   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.874   data arrival time
+---------------------------------------------------------------------------------
+                                     0.026   slack (MET)
+
+Startpoint: iDelay[2] (input port clocked by clk)
+Endpoint: oData[2] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.200    0.200 v input external delay
+     3    6.329    0.000    0.000    0.200 v iDelay[2] (in)
+     2    3.071    0.018    0.037    0.237 v _0675_/ZN (XNOR2_X1)
+     2    3.223    0.037    0.065    0.302 ^ _0684_/ZN (NOR3_X1)
+     2    3.573    0.017    0.029    0.331 v _0688_/ZN (OAI21_X1)
+     3    4.487    0.020    0.048    0.378 v _0700_/ZN (XNOR2_X1)
+     4    5.935    0.072    0.109    0.487 ^ _0705_/ZN (AOI221_X1)
+     4    7.975    0.025    0.033    0.520 v _0716_/ZN (NOR3_X1)
+    14   21.023    0.226    0.291    0.811 ^ _0732_/ZN (NOR4_X1)
+     1    1.486    0.055    0.041    0.852 v _0756_/ZN (AOI221_X1)
+     1    0.000    0.016    0.032    0.884 ^ _0757_/ZN (NAND3_X1)
+                   0.016    0.000    0.884 ^ oData[2] (out)
+                                     0.884   data arrival time
+
+                   0.000    1.100    1.100   clock clk (rise edge)
+                            0.000    1.100   clock network delay (ideal)
+                            0.000    1.100   clock reconvergence pessimism
+                           -0.200    0.900   output external delay
+                                     0.900   data required time
+---------------------------------------------------------------------------------
+                                     0.900   data required time
+                                    -0.884   data arrival time
+---------------------------------------------------------------------------------
+                                     0.016   slack (MET)
+

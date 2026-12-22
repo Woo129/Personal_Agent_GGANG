@@ -1,0 +1,18 @@
+{
+  "user": "STA 리포트 해석이 아직 익숙하지 않은 반도체 설계 교육생",
+  "goal": "setup 위반 0개. RTL은 최후 수단으로, 셀 크기 조정으로 풀 수 있으면 그렇게 푼다",
+  "preferences": {
+    "min_slack_margin": 0.005,
+    "max_cells_changed": null,
+    "max_area_increase_pct": null,
+    "max_area_increase": null,
+    "max_total_area": 1500
+  },
+  "설명": {
+    "min_slack_margin": "고친 뒤 모든 경로가 이 값(ns) 이상의 slack을 가져야 함. 0.005면 slack이 0에 딱 걸치는 안을 피함. 0이면 위반만 없으면 됨",
+    "max_cells_changed": "선택(고급). 비워 두면(null) 제한 없음. 값을 넣으면 넘을 때 승인 대신 알림",
+    "max_area_increase_pct": "선택(고급). 비워 두면(null) 제한 없음. 값을 넣으면 넘을 때 승인 대신 알림",
+    "max_area_increase": "선택(고급). ECO로 늘어나는 셀 면적 상한, 라이브러리 단위(um^2). 예: 5.0이면 +5um^2까지. 넘으면 승인 대신 알림",
+    "max_total_area": "선택(고급). ECO 적용 후 전체 셀 면적 상한(um^2). 예: 1500.0이면 1500um^2를 넘으면 안 됨. 넘으면 승인 대신 알림"
+  }
+}
