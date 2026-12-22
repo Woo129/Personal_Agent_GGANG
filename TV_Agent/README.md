@@ -1,4 +1,4 @@
-# TV Agent
+# TV Agent (Timing Violation Agent)
 
 새 timing report가 지정된 경로에 저장되면 violation을 OpenSTA로 직접 확인하고, 끼어들지 않을지(quiet), 알리기만 할지(notify), 고칠 안을 들고 승인을 요청할지(ask_approval)를 스스로 판단하는 반도체 설계 교육생용 Personal Agent입니다.
 
@@ -16,9 +16,9 @@
 
 ## 개요
 
-Timing report를 처음 보는 교육생에게 Violation은 "무엇을 고쳐야 할지 모르는 숫자 목록"입니다. TV Agent는 그 목록을 분석하여 최적의 해결 방법을 추천합니다.
+Timing report를 처음 보는 교육생에게 Violation은 "무엇을 고쳐야 할지 모르는 숫자 목록"입니다. TV Agent(Timing Violation Agent)는 그 목록을 분석하여 최적의 해결 방법을 추천합니다.
 
-TV Agent는 사용자의 컴퓨터에서 지정된 폴더를 감시하다가 새 Timing report가 생기면 동작합니다. 공통 병목 Cell을 찾고, 해결 방안을 OpenSTA로 스스로 돌려 본 후 판단 결과와 근거를 보여줍니다. 설계 변경은 사용자가 승인해야만 실행됩니다.
+TV Agent(Timing Violation Agent)는 사용자의 컴퓨터에서 지정된 폴더를 감시하다가 새 Timing report가 생기면 동작합니다. 공통 병목 Cell을 찾고, 해결 방안을 OpenSTA로 스스로 돌려 본 후 판단 결과와 근거를 보여줍니다. 설계 변경은 사용자가 승인해야만 실행됩니다.
 
 - 파일 인식: Report 파일이 생기거나 바뀌는지 감지. 이미 처리한 Report와 내용이 같으면 AI를 호출하지 않음
 - 다음 단계: Violation을 해결하는 ECO 묶음을 OpenSTA로 미리 Test하고, 승인하면 적용 전후 report와 수정 내역 생성
@@ -63,14 +63,14 @@ TV_Agent/
 
 ## 시스템 구성
 
-Python 프로그램이 지정된 폴더를 감시하다가 새 report가 생기면, AI 호출 전 점검(중복 확인, SDC 보정)을 거쳐 Deepagent를 한 번 실행합니다. OpenSTA와 Yosys는 WSL Ubuntu에서 동작하고, Agent는 도구를 통해서만 설계 파일에 접근합니다.
+Python 프로그램이 지정된 폴더를 감시하다가 새 Report가 생기면, AI 호출 전 점검(중복 확인, SDC 보정)을 거쳐 Deepagent를 한 번 실행합니다. OpenSTA와 Yosys는 WSL Ubuntu에서 동작하고, Agent는 도구를 통해서만 설계 파일에 접근합니다.
 
 ![시스템 구성도](figures/architecture.png)
 
 | 구성 요소 | 내용 |
 |---|---|
-| 설계 | Circular_Queue (DEPTH 10), Yosys로 합성한 gate netlist `out/cq_netlist.v` |
-| 제약 | `cq.sdc`: clock 1.2ns, input·output delay 각 0.2ns. 실험에서는 주기만 0.8~1.4ns로 바꿈 |
+| 설계 | Circular_Queue, Yosys로 합성한 gate netlist `out/cq_netlist.v` |
+| SDC | `cq.sdc`: clock 1.2ns, input·output delay 각 0.2ns. 실험에서는 주기만 0.8~1.4ns로 바꿈 |
 | 라이브러리 | Nangate45 typical (open source) |
 | 실행 환경 | Windows + WSL Ubuntu, OpenSTA는 docker 이미지(`openroad/opensta`) |
 
@@ -82,12 +82,12 @@ Agent는 Trade-off가 가장 적은 방법부터 시도합니다: ECO → 재합
 
 ECO 계획(plan_full_fix)이 묶음을 만드는 방법은 다음과 같습니다.
 
-1. 남은 violation path를 가장 많이 지나는 cell을 고릅니다.
-2. 그 cell을 한 단계 키운 방법(replace_cell)과, fanout 4 이상이면 버퍼를 넣은 방법(insert_buffer)을 OpenSTA로 돌려 봅니다.
-3. violation 수 → margin 미달 수 → 최악 slack 순으로 비교해 더 나은 쪽을 선택합니다.
-4. 나아지지 않는 cell은 건너뛰고, violation과 margin 미달이 0이 되거나 더 고를 cell이 없을 때까지 반복합니다(최대 80라운드). 더 고를 cell이 없으면 “ECO의 한계”로 판정하고 재합성을 test합니다.
+1. Violation path를 가장 많이 지나는 Cell을 고릅니다.
+2. 그 Cell을 한 단계 키운 방법(replace_cell)과, fanout 4 이상이면 버퍼를 넣은 방법(insert_buffer)을 OpenSTA로 돌려 봅니다.
+3. Violation 수 → Margin 미달 수 → 최악 Slack 순으로 비교해 더 나은 쪽을 선택합니다.
+4. 나아지지 않는 Cell은 건너뛰고, Violation과 Margin 미달이 0이 되거나 더 고를 Cell이 없을 때까지 반복합니다(최대 80라운드). 더 고를 Cell이 없으면 “ECO의 한계”로 판정하고 재합성을 합니다.
 
-goals.json에 cell 수나 area 제한을 넣으면, ECO로 풀리더라도 제한을 넘을 경우 승인을 요청하지 않고 어떤 제한을 넘었는지 알립니다(notify).
+goals.json에 Cell 수나 Area 제한을 넣으면, ECO로 풀리더라도 제한을 넘을 경우 승인을 요청하지 않고 어떤 제한을 넘었는지 알립니다(notify).
 
 | goals.json 항목 | 값 | 뜻 |
 |---|---|---|
@@ -98,7 +98,7 @@ goals.json에 cell 수나 area 제한을 넣으면, ECO로 풀리더라도 제�
 
 ## Deepagents 활용
 
-판단은 모델이 하고, 숫자는 도구가 만들고, 설계 변경은 사람이 승인합니다. 이 세 가지를 나누려고 Deepagents의 기능을 아래처럼 썼습니다.
+판단은 모델이 하고, 숫자는 도구가 만들고, 설계 변경은 사람이 승인합니다.
 
 | 기능 | 적용 | 적용 이유 |
 |---|---|---|
@@ -129,7 +129,7 @@ goals.json에 cell 수나 area 제한을 넣으면, ECO로 풀리더라도 제�
 
 ## 대표 사례: 1.1ns report
 
-clock을 1.1ns로 줄였더니 violation이 17개 발생했고, Agent는 버퍼 1개와 cell 1개(area +0.17%)로 모두 해결하는 방안을 만들어 승인을 요청했습니다. 이전 1.0ns에서 "설명이 잘 이해가 안 돼요"로 거절한 기록이 있어, 이번 승인 화면에는 용어 풀이가 추가로 붙었습니다.
+clock 1.1ns에서 violation이 17개 발생했고, Agent는 버퍼 1개와 cell 1개(area +0.17%)로 해결하는 방안을 만들어 승인을 요청했습니다. 이전 1.0ns에서 "설명이 잘 이해가 안 돼요"로 거절한 기록이 있어, 이번 승인 화면에는 용어 풀이가 추가로 붙었습니다.
 
 | 라운드 | 바꾼 곳 | 방법 | 남은 violation | 비교한 다른 방법 |
 |---|---|---|---|---|
@@ -148,14 +148,14 @@ clock을 1.1ns로 줄였더니 violation이 17개 발생했고, Agent는 버퍼 
 
 ## 실행 기록
 
-한 session으로 report 6개를 차례로 넣었고, Agent는 6번 모두 상황에 맞게 quiet / notify / ask_approval 중 하나를 골랐습니다. 실행 기록 원문은 [logs/](logs) 폴더에 있습니다. [logs/full_session.txt](logs/full_session.txt)의 첫 이벤트는 state.json에 남아 있던 이전 실행 기록과 같은 report라서 quiet로 넘어간 것이고, 6장면에는 넣지 않았습니다.
+한 session으로 report 6개를 차례로 넣었고, Agent는 6번 모두 상황에 맞게 quiet / notify / ask_approval 중 하나를 골랐습니다. 실행 기록 원문은 [logs/](logs) 폴더에 있습니다. [logs/full_session.txt](logs/full_session.txt)의 첫 이벤트는 state.json에 남아 있던 이전 실행 기록과 같은 report라서 quiet로 넘어간 것입니다.
 
 | 번호 | report | 판단 | 근거 (코드가 확인한 숫자) | 사용자 결정 |
 |---|---|---|---|---|
 | 01 | 1.2ns, violation 17개 | ask_approval | cell 1개(`_0704_` AOI22_X1→X2)로 17→0, WNS −0.125→0.038ns, area +0.07% | 승인 |
 | 02 | 01과 같은 report | quiet | 01과 내용이 같은 report로 확인. 모델 호출 없음 | – |
 | 03 | 0.8ns, violation 17개 | notify | 66라운드 ECO test 후에도 17→17. 재합성(목표 400ps)도 17→17 → RTL 수정 권고 | – |
-| 04 | 1.0ns, violation 17개 | 승인 요청 → 거절 (최종 기록 notify) | 15곳 변경(cell 10 + 버퍼 5)으로 17→0, WNS 0.011ns, area +1.21% | 거절, 이유 4 |
+| 04 | 1.0ns, violation 17개 | 승인 요청 → 거절 (최종 기록 notify) | 15곳 변경(cell 10 + 버퍼 5)으로 17→0, WNS 0.011ns, area +1.21% | 거절, 이유 4(설명이 잘 이해가 안 돼요) |
 | 05 | 1.1ns, violation 17개 | ask_approval | 버퍼 1개 + cell 1개로 17→0, WNS 0.006ns, area +0.17%. 승인 화면에 용어 풀이 추가 | 승인 |
 | 06 | 1.4ns, violation 0개 | quiet | violation 없음 | – |
 
@@ -189,8 +189,6 @@ clock을 1.1ns로 줄였더니 violation이 17개 발생했고, Agent는 버퍼 
 | 거절 후 (05) | “공통 병목 셀인 _0704_에 버퍼(지연을 줄이기 위해 중간에 넣는 소자)를 넣어 부하(연결된 신호 용량)를 나누고” |
 
 05 승인 화면에는 python 코드가 [용어 풀이] 블록을 붙입니다. slack, fanout, 셀 크기 키우기, 버퍼, ECO를 한 줄씩 풀어 쓰고, 모델 답변과 달리 실행할 때마다 문장이 바뀌지 않습니다.
-
-05의 "코드가 확인한 숫자"에는 "지난 거절 이유 반영 (설명)" 줄이 출력되어, 반영 여부를 모델의 말이 아닌 기록으로 확인할 수 있습니다.
 
 ## 통제와 기록
 
