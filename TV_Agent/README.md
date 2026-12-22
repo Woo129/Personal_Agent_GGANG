@@ -10,25 +10,25 @@
 |---|---|
 | 대회 | [2026 LangChain Personal Agent Hackathon](https://aifactory.space/ko/competitions/9326) |
 | 대회 주제 | “내가 매번 묻지 않아도 무엇을 해야 하는지 알아차리고, 실제로 도움이 되는 다음 단계까지 준비할 수 있는가?” |
-| 대상 | STA report 해석이 아직 익숙하지 않은 반도체 설계 교육생 |
+| 대상 | Timing report 해석이 아직 익숙하지 않은 반도체 설계 교육생 |
 | 구현 내용 | report 저장 감지, violation path 진단, ECO(replace_cell, insert_buffer) 계획과 OpenSTA 사전 test, 재합성 test, 승인 후 적용과 수정 내역 |
 | 기반 | LangChain Deepagents (Python), Gemini 3.5 Flash-Lite, OpenSTA 3.2.0, Yosys, Nangate45 |
 
 ## 개요
 
-Timing report를 처음 보는 교육생에게 violation 17개는 "무엇을 고쳐야 할지 모르는 숫자 목록"입니다. TV Agent는 그 목록을 "cell 하나만 바꾸면 되고, Trade-off는 area +0.07%"라는 결정 하나로 바꿔 줍니다.
+Timing report를 처음 보는 교육생에게 Violation은 "무엇을 고쳐야 할지 모르는 숫자 목록"입니다. TV Agent는 그 목록을 분석하여 최적의 해결 방법을 추천합니다.
 
-TV Agent는 사용자의 컴퓨터에서 지정된 폴더를 감시하다가 새 OpenSTA timing report가 생기면 동작합니다. 공통 병목 cell을 찾고, 해결 방안을 OpenSTA로 미리 돌려 본 후 판단 결과와 근거를 보여줍니다. 설계 변경은 사용자가 승인해야만 실행됩니다.
+TV Agent는 사용자의 컴퓨터에서 지정된 폴더를 감시하다가 새 Timing report가 생기면 동작합니다. 공통 병목 Cell을 찾고, 해결 방안을 OpenSTA로 스스로 돌려 본 후 판단 결과와 근거를 보여줍니다. 설계 변경은 사용자가 승인해야만 실행됩니다.
 
-- 파일 인식: report 파일이 생기거나 바뀌면 3초 안에 감지. 이미 처리한 report와 내용이 같으면 AI를 호출하지 않음
-- 다음 단계: violation을 해결하는 ECO 묶음을 OpenSTA로 미리 test하고, 승인하면 적용 전후 report와 수정 내역 생성
-- 개인화: 거절할 때 고른 이유(번호)를 기억해 다음 report부터 계획과 설명에 반영
+- 파일 인식: Report 파일이 생기거나 바뀌는지 감지. 이미 처리한 Report와 내용이 같으면 AI를 호출하지 않음
+- 다음 단계: Violation을 해결하는 ECO 묶음을 OpenSTA로 미리 Test하고, 승인하면 적용 전후 report와 수정 내역 생성
+- 개인화: 거절할 때 고른 이유(번호)를 기억해 다음 Report부터 계획과 설명에 반영
 
 ## 제출 자료
 
-- 설명서(10쪽): [description.pdf](description.pdf)
+- 설명서: [description.pdf](description.pdf)
 - 시연 영상: [TV Agent.mp4](TV%20Agent.mp4)
-- 실행 기록 6장면: [logs/](logs) (한 session 전체 원문은 [logs/full_session.txt](logs/full_session.txt))
+- 실행 기록: [logs/](logs) (한 session 전체 원문은 [logs/full_session.txt](logs/full_session.txt))
 - 코드: [main.py](main.py), [sta.tcl](sta.tcl), [goals.json](goals.json)
 - 설계와 제약: [rtl/circular_queue.v](rtl/circular_queue.v), [cq.sdc](cq.sdc), [out/cq_netlist.v](out/cq_netlist.v)
 - 예제 report: [inbox/](inbox)
