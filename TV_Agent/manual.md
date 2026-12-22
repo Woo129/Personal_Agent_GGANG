@@ -46,7 +46,7 @@ sudo apt update && sudo apt install -y yosys
 
 [Google AI Studio](https://aistudio.google.com/apikey)에서 만들어 둡니다. 키는 다른 사람에게 보여 주지 않습니다.
 
-## 2. TV Agent 내려받기
+## ⭐ 2. TV Agent 내려받기
 
 1. GitHub 저장소에서 **Code → Download ZIP**을 누릅니다.
 2. ZIP을 `C:\TV_Agent`처럼 Windows 폴더에 **압축 풀기**합니다. ZIP 안에서 바로 실행하면 안 됩니다.
@@ -65,7 +65,7 @@ sudo apt update && sudo apt install -y yosys
 setx HACKATHON_DIR "\\wsl.localhost\Ubuntu\home\계정이름\hackathon"
 ```
 
-## 4. 실행하기
+## ⭐ 4. 실행하기
 
 1. Docker Desktop을 켭니다.
 2. `TV Agent.bat`을 더블클릭합니다.
